@@ -1,0 +1,14 @@
+fastapi
+uvicorn
+jinja2
+python-multipart
+python-dotenv
+opencv-python-headless
+numpy<2.0.0
+insightface>=0.7.3
+onnxruntime
+pillow
+pyttsx3
+requests
+itsdangerous
+pandas

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mt-4 mb-3">
+        <h1>Attendance Logs</h1>
+        <a href="/api/export_logs" class="btn btn-success"><i class="fas fa-file-csv me-2"></i> Export CSV</a>
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover table-striped">
+                    <thead>
+                        <tr>
+                            <th>Time</th>
+                            <th>Employee ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th>Confidence</th>
+                            <th>Camera ID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for log in logs %}
+                        <tr>
+                            <td>{{ log.timestamp }}</td>
+                            <td>{{ log.employee_id }}</td>
+                            <td>{{ log.name }}</td>
+                            <td>
+                                <span class="badge bg-{{ 'success' if log.status == 'IN' else 'secondary' }}">
+                                    {{ log.status }}
+                                </span>
+                            </td>
+                            <td>{{ "%.2f"|format(log.confidence|float) }}</td>
+                            <td>{{ log.camera_id }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

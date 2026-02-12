@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Add New User</h1>
+
+    <div class="row mt-4">
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">User Details</div>
+                <div class="card-body">
+                    <form id="userForm">
+                        <div class="mb-3">
+                            <label>Employee ID</label>
+                            <input type="text" id="empId" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label>Full Name</label>
+                            <input type="text" id="fullName" class="form-control" required>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header">Instructions</div>
+                <div class="card-body">
+                    <p>1. Enter Employee ID and Name.</p>
+                    <p>2. Allow camera access when prompted.</p>
+                    <p>3. Click "Capture Samples" to start automatically capturing 20 photos.</p>
+                    <p>4. Move your head slightly (left, right, up, down) during capture.</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="card">
+                <div class="card-header">Face Capture</div>
+                <div class="card-body text-center">
+                    <video id="webcam" autoplay playsinline width="100%"
+                        style="border-radius: 8px; background: #000;"></video>
+                    <canvas id="canvas" style="display:none;"></canvas>
+
+                    <div class="mt-3">
+                        <div class="progress mb-3" style="height: 25px;">
+                            <div id="progressBar" class="progress-bar bg-success" role="progressbar" style="width: 0%">
+                                0/20</div>
+                        </div>
+                        <button id="btnCapture" class="btn btn-primary w-100" onclick="startCapture()">
+                            <i class="fas fa-camera"></i> Start Capture
+                        </button>
+                    </div>
+                    <div id="status" class="mt-2 text-info"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+    const video = document.getElementById('webcam');
+    const canvas = document.getElementById('canvas');
+    const ctx = canvas.getContext('2d');
+    let collectedImages = [];
+    const TARGET_SAMPLES = 20;
+
+    // Start Webcam
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+            video.srcObject = stream;
+        })
+        .catch(err => {
+            alert("Error accessing webcam: " + err);
+        });
+
+    async function startCapture() {
+        const empId = document.getElementById('empId').value;
+        const name = document.getElementById('fullName').value;
+
+        if (!empId || !name) {
+            alert("Please enter Employee ID and Name first.");
+            return;
+        }
+
+        document.getElementById('btnCapture').disabled = true;
+        collectedImages = [];
+
+        let count = 0;
+        const interval = setInterval(() => {
+            if (count >= TARGET_SAMPLES) {
+                clearInterval(interval);
+                finishRegistration();
+                return;
+            }
+
+            // Capture frame
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // Limit resolution to 640x640 to save bandwidth? No, backend resizes.
+            // But let's keep it reasonable.
+
+            const dataURL = canvas.toDataURL('image/jpeg', 0.8);
+            collectedImages.push(dataURL);
+
+            count++;
+            const pct = (count / TARGET_SAMPLES) * 100;
+            document.getElementById('progressBar').style.width = pct + '%';
+            document.getElementById('progressBar').innerText = count + '/' + TARGET_SAMPLES;
+            document.getElementById('status').innerText = "Capturing... please move your head slightly.";
+
+        }, 300); // Capture every 300ms
+    }
+
+    async function finishRegistration() {
+        document.getElementById('status').innerText = "Uploading and processing... This may take a moment.";
+
+        const payload = {
+            employee_id: document.getElementById('empId').value,
+            name: document.getElementById('fullName').value,
+            images: collectedImages
+        };
+
+        try {
+            const res = await fetch('/api/register_face', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+
+            const result = await res.json();
+            if (result.success) {
+                alert("Success: " + result.message);
+                window.location.href = "/users";
+            } else {
+                alert("Error: " + result.message);
+                document.getElementById('btnCapture').disabled = false;
+                document.getElementById('status').innerText = "Failed. Try again.";
+            }
+        } catch (e) {
+            alert("Network error: " + e);
+            document.getElementById('btnCapture').disabled = false;
+        }
+    }
+</script>
+{% endblock %}

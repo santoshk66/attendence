@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Settings</h1>
+    <div class="alert alert-info">
+        Note: Currently settings are read from <code>.env</code> file. Restart application to apply changes.
+    </div>
+
+    <div class="card card-custom">
+        <div class="card-header">Current Configuration</div>
+        <div class="card-body">
+            <table class="table">
+                <tbody>
+                    <tr>
+                        <th>RTSP URL</th>
+                        <td>{{ config.RTSP_URL }}</td>
+                    </tr>
+                    <tr>
+                        <th>Detection Threshold</th>
+                        <td>{{ config.DET_THRESH }}</td>
+                    </tr>
+                    <tr>
+                        <th>Similarity Threshold</th>
+                        <td>{{ config.SIM_THRESHOLD }}</td>
+                    </tr>
+                    <tr>
+                        <th>Process FPS</th>
+                        <td>{{ config.PROCESS_FPS }}</td>
+                    </tr>
+                    <tr>
+                        <th>Resize Width</th>
+                        <td>{{ config.RESIZE_WIDTH }}</td>
+                    </tr>
+                    <tr>
+                        <th>Buffer Size (M)</th>
+                        <td>{{ config.BUFFER_M }}</td>
+                    </tr>
+                    <tr>
+                        <th>Buffer Confirmation (N)</th>
+                        <td>{{ config.BUFFER_N }}</td>
+                    </tr>
+                    <tr>
+                        <th>Cooldown (Seconds)</th>
+                        <td>{{ config.COOLDOWN_SECONDS }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card mt-4">
+        <div class="card-header">Camera Test</div>
+        <div class="card-body">
+            <div class="input-group mb-3">
+                <input type="text" id="testUrl" class="form-control" placeholder="Enter RTSP URL or Camera Index">
+                <button class="btn btn-primary" type="button" onclick="testCamera()">Test Connection</button>
+            </div>
+            <div id="testResult" class="mt-2"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function testCamera() {
+        const url = document.getElementById('testUrl').value;
+        const res = await fetch('/api/test_camera', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url: url })
+        });
+        const data = await res.json();
+        const resultDiv = document.getElementById('testResult');
+        if (data.success) {
+            resultDiv.innerHTML = '<div class="alert alert-success">' + data.message + '</div>';
+        } else {
+            resultDiv.innerHTML = '<div class="alert alert-danger">' + data.message + '</div>';
+        }
+    }
+</script>
+{% endblock %}

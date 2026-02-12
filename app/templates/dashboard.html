@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mt-4">Dashboard</h1>
+
+    <!-- Stats Cards -->
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card text-white bg-primary mb-3">
+                <div class="card-header">Total Users</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ total_users }}</h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-success mb-3">
+                <div class="card-header">Attendance Today</div>
+                <div class="card-body">
+                    <h5 class="card-title">{{ today_attendance }}</h5>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card text-white bg-warning mb-3">
+                <div class="card-header">System Status</div>
+                <div class="card-body">
+                    <h5 class="card-title">Online</h5>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Live Feed & Recent Logs -->
+    <div class="row">
+        <!-- Camera Feed -->
+        <div class="col-lg-7">
+            <div class="card card-custom">
+                <div class="card-header bg-dark text-white">
+                    <i class="fas fa-video me-2"></i> Live Camera
+                </div>
+                <div class="card-body p-0 text-center bg-black">
+                    <img src="/api/video_feed" class="img-fluid"
+                        style="max-height: 480px; width: 100%; object-fit: contain;">
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Activity -->
+        <div class="col-lg-5">
+            <div class="card card-custom">
+                <div class="card-header">
+                    <i class="fas fa-history me-2"></i> Recent Activity
+                </div>
+                <div class="card-body p-0">
+                    <table class="table table-striped mb-0">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Name</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for row in recent_logs %}
+                            <tr>
+                                <td>{{ row.timestamp.strftime('%H:%M:%S') }}</td>
+                                <td>{{ row.name }}</td>
+                                <td><span class="badge bg-success">{{ row.status }}</span></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center">No activity today</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
